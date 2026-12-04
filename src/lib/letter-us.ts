@@ -200,11 +200,14 @@ export const US_LABELS: LetterLabels = {
   awardChangeOrder: "Change Order",
   awardRevisedTotal: "Revised Total Amount",
   awardRetainingWall: "Retaining Wall",
-  scheduleNumber: "#",
+  scheduleNumber: "No.",
   scheduleStage: "Stage",
-  schedulePct: "%",
-  scheduleAmount: "Payment Amount",
+  schedulePct: "% of total",
+  scheduleAmount: "Amount",
+  scheduleCumulative: "Cumulative",
   scheduleTotal: "Total",
+  scheduleCumulativeNote:
+    "The cumulative column shows the payment scheduled by that stage. Percentages are shown rounded.",
   scheduleShortfall:
     "The remaining {amount} has not yet been scheduled and will be detailed in a later breakdown.",
   signatureLine:

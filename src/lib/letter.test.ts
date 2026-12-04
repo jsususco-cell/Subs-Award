@@ -284,7 +284,8 @@ test("a contract award shows only the total, not an empty derivation", () => {
     }),
   );
 
-  assert.ok(html.includes("<h2>Total Contract Price</h2>"));
+  // The section names its own table, as a bar across the top of it.
+  assert.ok(html.includes("<caption>Total Contract Price</caption>"));
   assert.ok(!/Award Breakdown/.test(html), "mainland has no award breakdown");
   assert.match(html, /Total Amount/);
   assert.match(html, /\$1,000\.00/);
@@ -377,4 +378,36 @@ test("a retaining wall is itemised, and only when there is one", () => {
     }),
   );
   assert.ok(!/Retaining Wall/.test(without));
+});
+
+test("the payment breakdown carries a running cumulative column", () => {
+  /*
+   * The stage amounts alone do not say what the subcontractor will have been
+   * paid by the time a stage is signed off, which is the question the
+   * schedule is read for.
+   */
+  const html = renderLetter(
+    input({
+      breakdown: [
+        { desc: "Movilización", pct: 10, amount: 10000 },
+        { desc: "Demolición", pct: 15, amount: 15000 },
+        { desc: "Terminación", pct: 75, amount: 75000 },
+      ],
+      result: { ...input().result, award: 100000 },
+    }),
+  );
+
+  assert.match(html, /Acumulado/);
+  assert.match(html, /El acumulado indica el pago programado por etapa/);
+
+  // Each row's cumulative is every amount up to and including it.
+  for (const running of ["$10,000.00", "$25,000.00", "$100,000.00"]) {
+    assert.ok(html.includes(running), `missing cumulative ${running}`);
+  }
+
+  // The last one is the schedule total, so the column and the footer agree.
+  const cells = [...html.matchAll(/<td class="num">\$([\d,]+\.\d{2})<\/td>/g)].map(
+    (m) => m[1],
+  );
+  assert.equal(cells.filter((c) => c === "100,000.00").length >= 2, true);
 });

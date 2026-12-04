@@ -205,7 +205,9 @@ export interface LetterLabels {
   scheduleStage: string;
   schedulePct: string;
   scheduleAmount: string;
+  scheduleCumulative: string;
   scheduleTotal: string;
+  scheduleCumulativeNote: string;
   /** Printed when the breakdown does not cover the whole contract. {amount} */
   scheduleShortfall: string;
   signatureLine: string;
@@ -259,11 +261,14 @@ export const PR_LABELS: LetterLabels = {
   awardChangeOrder: "Cambio de Orden",
   awardRevisedTotal: "Monto Total Revisado",
   awardRetainingWall: "Retaining Wall",
-  scheduleNumber: "#",
+  scheduleNumber: "Núm.",
   scheduleStage: "Etapa",
-  schedulePct: "%",
-  scheduleAmount: "Monto del Pago",
+  schedulePct: "% del total",
+  scheduleAmount: "Monto",
+  scheduleCumulative: "Acumulado",
   scheduleTotal: "Total",
+  scheduleCumulativeNote:
+    "El acumulado indica el pago programado por etapa. Los porcentajes se muestran redondeados.",
   scheduleShortfall:
     "El balance de {amount} aún no ha sido desglosado y será detallado en un desglose posterior.",
   signatureLine:

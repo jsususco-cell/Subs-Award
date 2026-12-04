@@ -231,12 +231,20 @@ export function renderLetter(input: LetterInput): string {
   .addr .to { margin-top: 12px; font-weight: bold; }
   .subject { margin: 14px 0; font-weight: bold; }
   p { margin: 0 0 10px; text-align: justify; }
-  table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 22px 0 6px; }
+  /* The section's name sits in the table as a bar, which is how the awards
+     these letters replace have always looked. A caption rather than a heading
+     above it, so the bar and the rows it names cannot be split across pages. */
+  caption { caption-side: top; background: #1f3864; color: #ffffff; font-size: 11pt;
+            font-weight: bold; text-align: center; padding: 6px 8px;
+            border: 1px solid #1f3864; }
   th, td { border: 1px solid #1f3864; padding: 5px 8px; font-size: 10pt; vertical-align: top; }
   th { background: #e7ecf5; color: #1f3864; text-align: left; font-weight: bold; }
   td.label { width: 42%; background: #f7f9fc; font-weight: bold; }
   td.num, th.num { text-align: right; white-space: nowrap; }
   tr.total td { background: #e7ecf5; font-weight: bold; }
+  /* Banding only where the rows are a long list of figures to read across. */
+  table.schedule tbody tr:nth-child(even) td { background: #f3f5f9; }
   .note { font-size: 9pt; font-style: italic; color: #182b4d; margin: 8px 0 0; }
   ol.conditions { padding-left: 18px; }
   ol.conditions li { margin-bottom: 9px; text-align: justify; }
@@ -270,8 +278,8 @@ export function renderLetter(input: LetterInput): string {
 
   <p>${esc(template.intro)}</p>
 
-  <h2>${L.sectionCase}</h2>
   <table>
+    <caption>${L.sectionCase}</caption>
     <tbody>
       ${caseRows
         .map(([k, v]) => `<tr><td class="label">${k}</td><td>${v}</td></tr>`)
@@ -279,8 +287,8 @@ export function renderLetter(input: LetterInput): string {
     </tbody>
   </table>
 
-  <h2>${contract ? L.sectionContract : L.sectionAward}</h2>
   <table>
+    <caption>${contract ? L.sectionContract : L.sectionAward}</caption>
     <tbody>
       ${awardRows
         .map(
@@ -295,23 +303,34 @@ export function renderLetter(input: LetterInput): string {
     // A region can have a letter but no payment milestones. Printing an empty
     // breakdown would read as "no payments due", so the section is omitted.
     lines.length
-      ? `<h2>${L.sectionSchedule}</h2>
-  <table>
+      ? `<table class="schedule">
+    <caption>${L.sectionSchedule}</caption>
     <thead>
-      <tr><th style="width:8%">${L.scheduleNumber}</th><th>${L.scheduleStage}</th><th class="num" style="width:14%">${L.schedulePct}</th><th class="num" style="width:24%">${L.scheduleAmount}</th></tr>
+      <tr><th class="num" style="width:9%">${L.scheduleNumber}</th><th>${L.scheduleStage}</th><th class="num" style="width:15%">${L.schedulePct}</th><th class="num" style="width:19%">${L.scheduleAmount}</th><th class="num" style="width:19%">${L.scheduleCumulative}</th></tr>
     </thead>
     <tbody>
-      ${lines
-        .map(
-          (l) =>
-            `<tr><td>${l.n}</td><td>${esc(l.desc)}</td><td class="num">${l.pct.toFixed(2)}%</td><td class="num">${money(l.amount)}</td></tr>`,
-        )
-        .join("\n      ")}
+      ${(() => {
+        /*
+         * The cumulative column answers the question the stage amounts on
+         * their own do not: what the subcontractor will have been paid by the
+         * time a stage is signed off. Summed as it goes rather than
+         * recomputed per row, so the last one is the schedule total to the
+         * cent and cannot drift from the figure in the footer.
+         */
+        let running = 0;
+        return lines
+          .map((l) => {
+            running = round2(running + l.amount);
+            return `<tr><td class="num">${l.n}</td><td>${esc(l.desc)}</td><td class="num">${l.pct.toFixed(2)}%</td><td class="num">${money(l.amount)}</td><td class="num">${money(running)}</td></tr>`;
+          })
+          .join("\n      ");
+      })()}
     </tbody>
     <tfoot>
-      <tr class="total"><td></td><td>${L.scheduleTotal}</td><td class="num">${schedulePct.toFixed(2)}%</td><td class="num">${money(scheduleTotal)}</td></tr>
+      <tr class="total"><td></td><td>${L.scheduleTotal}</td><td class="num">${schedulePct.toFixed(2)}%</td><td class="num">${money(scheduleTotal)}</td><td class="num">${money(scheduleTotal)}</td></tr>
     </tfoot>
-  </table>${
+  </table>
+  <p class="note">${esc(L.scheduleCumulativeNote)}</p>${
     shortfall > 0.005
       ? `\n  <p class="note">${esc(fill(L.scheduleShortfall, { amount: money(shortfall) }))}</p>`
       : ""
